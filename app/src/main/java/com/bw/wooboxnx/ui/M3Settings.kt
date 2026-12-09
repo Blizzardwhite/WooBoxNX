@@ -400,7 +400,9 @@ object SettingsModel {
         Group(null, listOf(
             Row(key = "use_aosp_notify", title = "使用原生通知图标", summary = "状态栏通知变成原生样式"),
             Row(key = "aosp_icon_size_dp", title = "通知图标大小", kind = Row.SLIDER, min = 0, max = 64, def = 16),
-            Row(key = "align_fan_refreshrate_aosp", title = "风扇/刷新率图标对齐", summary = "配合原生通知样式使用")
+            Row(key = "align_fan_refreshrate_aosp", title = "风扇/刷新率图标对齐", summary = "配合原生通知样式使用"),
+            Row(key = "notif_group_click_expand", title = "点击通知组先展开",
+                summary = "同组多条通知合并时，点一下先展开/收起，而不是直接打开应用")
         )),
         Group("系统通知", listOf(
             Row(key = "remove_alert_windows_notification", title = "移除上层显示通知", summary = "去掉「此应用正在其他应用上层显示」提示"),
@@ -486,7 +488,9 @@ object SettingsModel {
         )),
         Group("语音唤醒", listOf(
             Row(key = "voice_wakeup_default_assist", title = "唤醒词打开默认数字助理",
-                summary = "替代内置智慧语音，直接进语音界面；需勾选「语音唤醒服务」作用域并重启手机")
+                summary = "替代内置智慧语音，直接进语音界面；需勾选「语音唤醒服务」作用域并重启手机"),
+            Row(key = "assist_lockscreen_voice_only", title = "锁屏只保留语音唤醒",
+                summary = "锁屏时手势和长按电源键不再拉起助理，只有唤醒词有效")
         )),
         Group("长按电源键", listOf(
             Row(key = "long_power_key_wakeup_assist", title = "启动默认数字助理",

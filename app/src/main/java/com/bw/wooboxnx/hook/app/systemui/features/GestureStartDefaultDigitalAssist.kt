@@ -1,10 +1,12 @@
 package com.bw.wooboxnx.hook.app.systemui.features
 
+import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import com.bw.wooboxnx.util.XSPUtils
 import com.bw.wooboxnx.util.hasEnable
 import com.bw.wooboxnx.util.xposed.Log
 import com.bw.wooboxnx.util.xposed.base.HookRegister
@@ -51,6 +53,12 @@ object GestureStartDefaultDigitalAssist : HookRegister() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     runCatching {
                         val ctx = ctxField.get(param.thisObject) as? Context ?: return
+                        if (isLockedAndVoiceOnly(ctx)) {
+                            // 锁屏只保留语音唤醒：手势直接不响应
+                            param.result = null
+                            Log.i("gesture assist suppressed on lockscreen")
+                            return
+                        }
                         val pkg = assistantPackage(ctx) ?: return
                         ctx.startActivity(
                             Intent(Intent.ACTION_VOICE_COMMAND)
@@ -70,6 +78,14 @@ object GestureStartDefaultDigitalAssist : HookRegister() {
             Log.px("E", "hook voice entry failed: $it", it, logInRelease = true)
         }
     }
+
+    /** 锁屏 + 开关开启：除语音唤醒外的助理入口不再生效 */
+    private fun isLockedAndVoiceOnly(ctx: Context): Boolean = runCatching {
+        val enabled = XSPUtils.getBoolean("assist_lockscreen_voice_only", false)
+        val locked = (ctx.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)
+            ?.isKeyguardLocked == true
+        enabled && locked
+    }.getOrDefault(false)
 
     /** 当前默认数字助理的包名 */
     private fun assistantPackage(ctx: Context): String? {

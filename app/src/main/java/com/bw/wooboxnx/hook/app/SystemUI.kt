@@ -5,6 +5,7 @@ import com.bw.wooboxnx.hook.app.systemui.features.CameraBattery
 import com.bw.wooboxnx.hook.app.systemui.features.FingerprintRing
 import com.bw.wooboxnx.hook.app.systemui.features.GestureStartDefaultDigitalAssist
 import com.bw.wooboxnx.hook.app.systemui.features.MoonNotch
+import com.bw.wooboxnx.hook.app.systemui.features.NotificationGroupClickExpand
 import com.bw.wooboxnx.hook.app.systemui.features.NoVibrateVolKeyLongPress
 import com.bw.wooboxnx.hook.app.systemui.features.ShadeSwitchFix
 import com.bw.wooboxnx.hook.app.systemui.features.ShadeBlurOff
@@ -43,6 +44,7 @@ object SystemUI : AppRegister() {
             HideVpnIcon,//老版本隐藏VPN图标
             BTiconUseGlobalacts,//未连接设备时隐藏蓝牙图标
             AOSPNotify,//原生通知图标和通知样式
+            NotificationGroupClickExpand,//点通知组先展开/收起
             FanRRIconAlign,//原生通知图标和通知样式后风扇刷新图标对齐
             SBFontRestore,//时钟字体恢复
 

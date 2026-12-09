@@ -1,12 +1,14 @@
 package com.bw.wooboxnx.hook.app.android
 
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.app.SearchManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import com.bw.wooboxnx.util.XSPUtils
 import com.bw.wooboxnx.util.hasEnable
 import com.bw.wooboxnx.util.xposed.Log
 import com.bw.wooboxnx.util.xposed.base.HookRegister
@@ -63,13 +65,19 @@ object PowerWakeupAssist : HookRegister() {
                     // 只有系统本来就走"语音助手"时才替换成默认数字助理
                     var assist: String? = null
                     if (powerBH != 1) {
-                        assist = findAssistant(ctx)
-                        if (assist == null) {
-                            Log.px(
-                                "W", "no default assistant found, fallback to original behavior",
-                                logInRelease = true
-                            )
+                        // 锁屏只保留语音唤醒时，长按电源键回退到关机菜单
+                        if (isLockedAndVoiceOnly(ctx)) {
                             powerBH = 1
+                            Log.i("locked + voice-only, power long press -> global actions")
+                        } else {
+                            assist = findAssistant(ctx)
+                            if (assist == null) {
+                                Log.px(
+                                    "W", "no default assistant found, fallback to original behavior",
+                                    logInRelease = true
+                                )
+                                powerBH = 1
+                            }
                         }
                     }
 
@@ -143,6 +151,14 @@ object PowerWakeupAssist : HookRegister() {
         }
         return null
     }
+
+    /** 锁屏 + 开关开启：除语音唤醒外的助理入口不再生效 */
+    private fun isLockedAndVoiceOnly(ctx: Context): Boolean = runCatching {
+        val enabled = XSPUtils.getBoolean("assist_lockscreen_voice_only", false)
+        val locked = (ctx.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)
+            ?.isKeyguardLocked == true
+        enabled && locked
+    }.getOrDefault(false)
 
     /**
      * 先直接拉起助理的语音界面：VOICE_COMMAND 才是"进语音"的入口，
